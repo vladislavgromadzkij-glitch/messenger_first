@@ -1,3 +1,4 @@
+//главное окно без системной рамки: выбор бэкапа, регистрация профиля и каркас P2P-чатов
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -14,9 +15,10 @@ ApplicationWindow {
     property bool isChecking: false
     property string errorMsg: ""
 
+    //вшитые в бинарник пресеты темы (fallback без чтения JSON с диска)
     QtObject {
         id: coreVisual
-        property string presetId: "theme_orbital_green" 
+        property string presetId: "theme_orbital_green"
         property color bgMain: "#0B0F19"
         property color bgHeader: "#111726"
         property color bgPanel: "#161D2B"
@@ -46,15 +48,14 @@ ApplicationWindow {
         property string activeShaderPath: ""
     }
 
-    // Верхняя системная шапка окна (выделена цветом и нижней границей)
+    //кастомная шапка окна с перетаскиванием и кнопками управления окном
     Rectangle {
         id: customHeader
         width: parent.width
-        height: 32 
+        height: 32
         color: coreVisual.bgHeader
         z: 10
 
-        // Аппаратная линия разделения шапки и рабочей области (1px)
         Rectangle {
             width: parent.width
             height: 1
@@ -62,7 +63,6 @@ ApplicationWindow {
             color: "#1E293B"
         }
 
-        // Перехват перетаскивания окна средствами ОС
         DragHandler {
             onActiveChanged: if (active) root.startSystemMove()
         }
@@ -75,34 +75,34 @@ ApplicationWindow {
             Rectangle {
                 width: 46; height: parent.height
                 color: minMouse.containsMouse ? "#2634D399" : "transparent"
-                
-                Text { 
+
+                Text {
                     text: "—"
-                    color: minMouse.containsMouse ? "#34D399" : coreVisual.messageTheir 
+                    color: minMouse.containsMouse ? "#34D399" : coreVisual.messageTheir
                     anchors.centerIn: parent
-                    font.pixelSize: 14 
+                    font.pixelSize: 14
                 }
-                
-                MouseArea { 
+
+                MouseArea {
                     id: minMouse
                     anchors.fill: parent
-                    hoverEnabled: true 
-                    onClicked: root.showMinimized() 
+                    hoverEnabled: true
+                    onClicked: root.showMinimized()
                 }
             }
 
             Rectangle {
                 width: 46; height: parent.height
                 color: maxMouse.containsMouse ? "#26FBBF24" : "transparent"
-                
-                Text { 
-                    text: root.visibility === Window.Maximized ? "❐" : "☐" 
-                    color: maxMouse.containsMouse ? "#FBBF24" : coreVisual.messageTheir 
+
+                Text {
+                    text: root.visibility === Window.Maximized ? "❐" : "☐"
+                    color: maxMouse.containsMouse ? "#FBBF24" : coreVisual.messageTheir
                     anchors.centerIn: parent
-                    font.pixelSize: 16 
+                    font.pixelSize: 16
                 }
-                
-                MouseArea { 
+
+                MouseArea {
                     id: maxMouse
                     anchors.fill: parent
                     hoverEnabled: true
@@ -113,27 +113,27 @@ ApplicationWindow {
             Rectangle {
                 width: 46; height: parent.height
                 color: closeMouse.containsMouse ? "#26FB7185" : "transparent"
-                
-                Text { 
+
+                Text {
                     text: "✕"
-                    color: closeMouse.containsMouse ? "#FB7185" : coreVisual.messageTheir 
+                    color: closeMouse.containsMouse ? "#FB7185" : coreVisual.messageTheir
                     anchors.centerIn: parent
-                    font.pixelSize: 14 
+                    font.pixelSize: 14
                 }
-                
-                MouseArea { 
+
+                MouseArea {
                     id: closeMouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: root.close() 
+                    onClicked: root.close()
                 }
             }
         }
     }
 
     StackView {
-        id: windowStack 
-        anchors.fill: parent 
+        id: windowStack
+        anchors.fill: parent
 
         Rectangle {
             anchors.fill: parent
@@ -142,10 +142,10 @@ ApplicationWindow {
         }
     }
 
-    // ЭКРАН 1: Выбор директории резервного копирования
+    //экран 1: выбор директории для резервного контейнера ключа
     Component {
         id: backupPathScreen
-        Rectangle {          
+        Rectangle {
             anchors.fill: parent
             color: "transparent"
 
@@ -154,20 +154,19 @@ ApplicationWindow {
                 title: "Choose a folder for your backup file"
                 onAccepted: {
                     var rawPath = selectedFolder.toString()
-                    if (Qt.platform.os === "windows") {
-                        rawPath = rawPath.replace("file:///", "")
-                    } else {
-                        rawPath = rawPath.replace("file://", "")
-                    }
+                    //убираем префикс file:// с учётом формата путей Windows и Linux
+                    rawPath = Qt.platform.os === "windows"
+                        ? rawPath.replace("file:///", "")
+                        : rawPath.replace("file://", "")
                     pathField.text = rawPath
                 }
             }
-            
+
             ColumnLayout {
                 anchors.centerIn: parent
                 spacing: 25
-                width: 600 
-                
+                width: 600
+
                 Text {
                     text: "Шаг 1: Изоляция резервного ключа"
                     color: coreVisual.messageOur
@@ -187,27 +186,27 @@ ApplicationWindow {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 0 
-                    
+                    spacing: 0
+
                     TextField {
                         id: pathField
-                        Layout.fillWidth: true 
+                        Layout.fillWidth: true
                         placeholderText: "/home/user/secure_drive"
                         color: coreVisual.textMain
-                        
+
                         background: Rectangle {
                             color: coreVisual.bgPanel
                             radius: coreVisual.baseRadius
                             Rectangle { width: coreVisual.baseRadius; height: parent.height; anchors.right: parent.right; color: parent.color }
                         }
                     }
-                    
+
                     Button {
                         text: "Обзор ОС"
                         Layout.preferredWidth: 120
-                        Layout.fillHeight: true 
+                        Layout.fillHeight: true
                         onClicked: backupFolderDialog.open()
-                        
+
                         contentItem: Text {
                             text: parent.text
                             color: coreVisual.bgMain
@@ -215,7 +214,7 @@ ApplicationWindow {
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
-                        
+
                         background: Rectangle {
                             radius: coreVisual.baseRadius
                             Rectangle { width: coreVisual.baseRadius; height: parent.height; anchors.left: parent.left; color: parent.color }
@@ -230,13 +229,13 @@ ApplicationWindow {
                     Layout.preferredHeight: 50
                     Layout.topMargin: 15
                     enabled: !root.isChecking && pathField.text !== ""
-                    
+
                     onClicked: {
                         root.isChecking = true
                         root.errorMsg = ""
                         settingsManager.verifyBackupPath(pathField.text)
-                    }            
-                    
+                    }
+
                     contentItem: Text {
                         text: parent.text
                         color: coreVisual.bgMain
@@ -244,22 +243,19 @@ ApplicationWindow {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
-                    
+
                     background: Rectangle {
                         color: parent.enabled ? coreVisual.messageOur : coreVisual.messageTheir
                         radius: coreVisual.baseRadius
                     }
                 }
 
-                // Кнопка мгновенного перехода в окно чатов без регистрации
+                //временный обход регистрации для отладки окна чатов
                 Button {
                     text: "Пропустить (Перейти сразу в чаты)"
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
-
-                    onClicked: {
-                        windowStack.push(mainChatScreen)
-                    }
+                    onClicked: windowStack.push(mainChatScreen)
 
                     contentItem: Text {
                         text: parent.text
@@ -277,7 +273,7 @@ ApplicationWindow {
                         border.width: 1
                     }
                 }
-                
+
                 Text {
                     text: root.errorMsg
                     color: "#EF4444"
@@ -290,10 +286,10 @@ ApplicationWindow {
         }
     }
 
-    // ЭКРАН 2: Анкета регистрации профиля
+    //экран 2: форма создания локального профиля и статуса P2P-ноды
     Component {
         id: registrationFormScreen
-        Rectangle { 
+        Rectangle {
             anchors.fill: parent
             color: "transparent"
 
@@ -313,9 +309,7 @@ ApplicationWindow {
                         width: Math.min(Math.max(root.width * 0.38, 420), 650)
                         spacing: 18
 
-                        Item {
-                            implicitHeight: 40 
-                        }
+                        Item { implicitHeight: 40 }
 
                         Text {
                             text: "Введите данные для регистрации"
@@ -341,7 +335,8 @@ ApplicationWindow {
                             font.pixelSize: 12
                             font.bold: true
                         }
-                        
+
+                        //лимит 31 символ оставляет 1 байт под '\0' в char username[32]
                         TextField {
                             id: usernameField
                             Layout.fillWidth: true
@@ -419,12 +414,10 @@ ApplicationWindow {
                                 color: coreVisual.bgPanel
                                 radius: coreVisual.baseRadius
                                 border.color: {
-                                    if (confirmPasswordField.activeFocus) {
-                                        return (confirmPasswordField.text === passwordField.text && passwordField.text.length >= 8) 
-                                               ? coreVisual.messageOur 
-                                               : "#EF4444"
-                                    }
-                                    return "transparent"
+                                    if (!confirmPasswordField.activeFocus) return "transparent"
+                                    return (confirmPasswordField.text === passwordField.text && passwordField.text.length >= 8)
+                                        ? coreVisual.messageOur
+                                        : "#EF4444"
                                 }
                                 border.width: 1
                             }
@@ -435,7 +428,7 @@ ApplicationWindow {
                             color: "#EF4444"
                             font.family: coreTypography.fontFamilyMain
                             font.pixelSize: 11
-                            visible: confirmPasswordField.text !== "" && 
+                            visible: confirmPasswordField.text !== "" &&
                                      (confirmPasswordField.text !== passwordField.text || passwordField.text.length < 8)
                         }
 
@@ -448,6 +441,7 @@ ApplicationWindow {
                             Layout.topMargin: 4
                         }
 
+                        //лимит 63 символа под char email[64]
                         TextField {
                             id: emailField
                             Layout.fillWidth: true
@@ -483,6 +477,7 @@ ApplicationWindow {
                             Layout.topMargin: 4
                         }
 
+                        //лимит 19 символов под char phone[20]
                         TextField {
                             id: phoneField
                             Layout.fillWidth: true
@@ -568,9 +563,7 @@ ApplicationWindow {
                                      passwordField.text === confirmPasswordField.text &&
                                      (phoneField.text === "" || phoneField.acceptableInput)
 
-                            onClicked: {
-                                windowStack.push(mainChatScreen)
-                            }
+                            onClicked: windowStack.push(mainChatScreen)
 
                             contentItem: Text {
                                 text: parent.text
@@ -593,33 +586,26 @@ ApplicationWindow {
         }
     }
 
-    // ЭКРАН 3: Рабочее пространство чатов и ИИ-агентов (Хранение в ОЗУ)
+    //экран 3: рабочее пространство P2P-мессенджера (заготовка под ContactsModel и ChatViewModel)
     Component {
         id: mainChatScreen
-
         Rectangle {
             id: chatScreenRoot
             anchors.fill: parent
             color: "transparent"
 
-            // Индекс открытого для общения чата (-1 = не выбран)
             property int currentChatIndex: -1
-            // Флаг отображения формы создания/редактирования агента
-            property bool isCreatingAgent: true
-            // Индекс редактируемого агента (-1 = создание нового, >= 0 = редактирование существующего)
-            property int editingChatIndex: -1
 
-            // Оперативная память списка чатов (живет в RAM)
             ListModel {
-                id: agentsModel
+                id: chatsModel
             }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.topMargin: 32 // Отступ под высоту шапки окна customHeader
+                anchors.topMargin: 32 //отступ под высоту customHeader
                 spacing: 1
 
-                // === ЛЕВАЯ КОЛОНКА: СПИСОК ЧАТОВ ===
+                //левая панель: список P2P-контактов
                 Rectangle {
                     Layout.fillHeight: true
                     Layout.preferredWidth: Math.min(Math.max(root.width * 0.26, 260), 380)
@@ -629,7 +615,6 @@ ApplicationWindow {
                         anchors.fill: parent
                         spacing: 0
 
-                        // Верхняя панель с кнопкой "+ ИИ Агент"
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 54
@@ -641,67 +626,33 @@ ApplicationWindow {
                                 anchors.rightMargin: 14
 
                                 Text {
-                                    text: "Чаты и ИИ"
+                                    text: "Чаты"
                                     color: coreVisual.textMain
                                     font.family: coreTypography.fontFamilyMain
                                     font.pixelSize: 16
                                     font.bold: true
                                     Layout.fillWidth: true
                                 }
-
-                                Button {
-                                    text: "+ ИИ Агент"
-                                    Layout.preferredHeight: 32
-                                    Layout.preferredWidth: 96
-
-                                    onClicked: {
-                                        chatScreenRoot.editingChatIndex = -1
-                                        newAgentNameField.text = ""
-                                        newBaseUrlField.text = "https://api.openai.com/v1"
-                                        newApiKeyField.text = ""
-                                        newModelField.text = "gpt-4o-mini"
-                                        chatScreenRoot.isCreatingAgent = true
-                                    }
-
-                                    contentItem: Text {
-                                        text: parent.text
-                                        color: coreVisual.bgMain
-                                        font.family: coreTypography.fontFamilyMain
-                                        font.pixelSize: 12
-                                        font.bold: true
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-
-                                    background: Rectangle {
-                                        color: coreVisual.messageOur
-                                        radius: 8
-                                    }
-                                }
                             }
                         }
 
-                        // Разделительная линия (1px)
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 1
                             color: coreVisual.bgMain
                         }
 
-                        // Виртуализированный список чатов в ОЗУ
                         ListView {
-                            id: agentsListView
+                            id: chatsListView
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             clip: true
-                            model: agentsModel
+                            model: chatsModel
 
                             delegate: Rectangle {
-                                width: agentsListView.width
+                                width: chatsListView.width
                                 height: 64
-                                color: (chatScreenRoot.currentChatIndex === index && !chatScreenRoot.isCreatingAgent)
-                                       ? "#1A10B981"
-                                       : "transparent"
+                                color: chatScreenRoot.currentChatIndex === index ? "#1A10B981" : "transparent"
 
                                 ColumnLayout {
                                     anchors.fill: parent
@@ -709,7 +660,7 @@ ApplicationWindow {
                                     spacing: 4
 
                                     Text {
-                                        text: "🤖 " + model.agentName
+                                        text: model.peerName
                                         color: coreVisual.textMain
                                         font.family: coreTypography.fontFamilyMain
                                         font.pixelSize: 14
@@ -719,7 +670,7 @@ ApplicationWindow {
                                     }
 
                                     Text {
-                                        text: model.modelName + " • " + model.baseUrl
+                                        text: model.lastMessage
                                         color: coreVisual.messageTheir
                                         font.family: coreTypography.fontFamilyMain
                                         font.pixelSize: 11
@@ -730,219 +681,44 @@ ApplicationWindow {
 
                                 MouseArea {
                                     anchors.fill: parent
-                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-
-                                    onClicked: (mouse) => {
-                                        if (mouse.button === Qt.LeftButton) {
-                                            chatScreenRoot.currentChatIndex = index
-                                            chatScreenRoot.editingChatIndex = -1
-                                            chatScreenRoot.isCreatingAgent = false
-                                        } else if (mouse.button === Qt.RightButton) {
-                                            contextMenu.popup()
-                                        }
-                                    }
-                                }
-
-                                // Контекстное меню по нажатию ПКМ
-                                Menu {
-                                    id: contextMenu
-
-                                    background: Rectangle {
-                                        implicitWidth: 160
-                                        color: coreVisual.bgMain
-                                        radius: 8
-                                        border.color: coreVisual.messageTheir
-                                        border.width: 1
-                                    }
-
-                                    MenuItem {
-                                        text: "Редактировать"
-                                        contentItem: Text {
-                                            text: parent.text
-                                            color: coreVisual.textMain
-                                            font.family: coreTypography.fontFamilyMain
-                                            font.pixelSize: 13
-                                        }
-                                        background: Rectangle {
-                                            color: parent.highlighted ? "#1A10B981" : "transparent"
-                                            radius: 6
-                                        }
-                                        onTriggered: {
-                                            chatScreenRoot.editingChatIndex = index
-                                            newAgentNameField.text = model.agentName
-                                            newBaseUrlField.text = model.baseUrl
-                                            newApiKeyField.text = model.apiKey
-                                            newModelField.text = model.modelName
-                                            chatScreenRoot.isCreatingAgent = true
-                                        }
-                                    }
-
-                                    MenuItem {
-                                        text: "Удалить"
-                                        contentItem: Text {
-                                            text: parent.text
-                                            color: "#FB7185"
-                                            font.family: coreTypography.fontFamilyMain
-                                            font.pixelSize: 13
-                                        }
-                                        background: Rectangle {
-                                            color: parent.highlighted ? "#26FB7185" : "transparent"
-                                            radius: 6
-                                        }
-                                        onTriggered: {
-                                            if (chatScreenRoot.currentChatIndex === index) {
-                                                chatScreenRoot.currentChatIndex = -1
-                                                chatScreenRoot.isCreatingAgent = true
-                                            } else if (chatScreenRoot.currentChatIndex > index) {
-                                                chatScreenRoot.currentChatIndex -= 1
-                                            }
-                                            chatScreenRoot.editingChatIndex = -1
-                                            agentsModel.remove(index)
-                                        }
-                                    }
+                                    onClicked: chatScreenRoot.currentChatIndex = index
                                 }
                             }
                         }
                     }
                 }
 
-                // === ПРАВАЯ КОЛОНКА: ФОРМА НАСТРОЙКИ АГЕНТА ИЛИ АКТИВНЫЙ ЧАТ ===
+                //правая панель: активная переписка
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     color: coreVisual.bgMain
 
-                    // Блок 1: Форма добавления / редактирования ИИ-агента в ОЗУ
-                    ColumnLayout {
+                    Text {
                         anchors.centerIn: parent
-                        width: Math.min(Math.max(parent.width * 0.5, 360), 540)
-                        spacing: 14
-                        visible: chatScreenRoot.isCreatingAgent
-
-                        Text {
-                            text: chatScreenRoot.editingChatIndex === -1 
-                                  ? "Подключение ИИ-Агента (В ОЗУ)" 
-                                  : "Редактирование ИИ-Агента"
-                            color: coreVisual.messageOur
-                            font.family: coreTypography.fontFamilyMain
-                            font.pixelSize: 20
-                            font.bold: true
-                            Layout.alignment: Qt.AlignHCenter
-                        }
-
-                        TextField {
-                            id: newAgentNameField
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 44
-                            placeholderText: "Имя чата (например: MSHP_Assistant)"
-                            placeholderTextColor: coreVisual.messageTheir
-                            color: coreVisual.textMain
-                            background: Rectangle { color: coreVisual.bgPanel; radius: coreVisual.baseRadius }
-                        }
-
-                        TextField {
-                            id: newBaseUrlField
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 44
-                            text: "https://api.openai.com/v1"
-                            placeholderText: "BASE_URL (например: https://api.openai.com/v1)"
-                            placeholderTextColor: coreVisual.messageTheir
-                            color: coreVisual.textMain
-                            background: Rectangle { color: coreVisual.bgPanel; radius: coreVisual.baseRadius }
-                        }
-
-                        TextField {
-                            id: newApiKeyField
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 44
-                            placeholderText: "API_KEY (токен доступа)"
-                            placeholderTextColor: coreVisual.messageTheir
-                            color: coreVisual.textMain
-                            echoMode: TextInput.Password
-                            passwordCharacter: "•"
-                            background: Rectangle { color: coreVisual.bgPanel; radius: coreVisual.baseRadius }
-                        }
-
-                        TextField {
-                            id: newModelField
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 44
-                            text: "gpt-4o-mini"
-                            placeholderText: "MODEL (например: gpt-4o-mini)"
-                            placeholderTextColor: coreVisual.messageTheir
-                            color: coreVisual.textMain
-                            background: Rectangle { color: coreVisual.bgPanel; radius: coreVisual.baseRadius }
-                        }
-
-                        Button {
-                            text: chatScreenRoot.editingChatIndex === -1 
-                                  ? "Добавить агента в список" 
-                                  : "Сохранить изменения"
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 48
-                            enabled: newAgentNameField.text !== "" && newBaseUrlField.text !== "" && newModelField.text !== ""
-
-                            onClicked: {
-                                var agentData = {
-                                    "agentName": newAgentNameField.text,
-                                    "baseUrl": newBaseUrlField.text,
-                                    "apiKey": newApiKeyField.text,
-                                    "modelName": newModelField.text
-                                }
-
-                                if (chatScreenRoot.editingChatIndex === -1) {
-                                    agentsModel.append(agentData)
-                                    chatScreenRoot.currentChatIndex = agentsModel.count - 1
-                                } else {
-                                    agentsModel.set(chatScreenRoot.editingChatIndex, agentData)
-                                    chatScreenRoot.currentChatIndex = chatScreenRoot.editingChatIndex
-                                }
-
-                                chatScreenRoot.editingChatIndex = -1
-                                chatScreenRoot.isCreatingAgent = false
-                            }
-
-                            contentItem: Text {
-                                text: parent.text
-                                color: coreVisual.bgMain
-                                font.family: coreTypography.fontFamilyMain
-                                font.pixelSize: 14
-                                font.bold: true
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            background: Rectangle {
-                                color: parent.enabled ? coreVisual.messageOur : coreVisual.messageTheir
-                                radius: coreVisual.baseRadius
-                            }
-                        }
+                        visible: chatScreenRoot.currentChatIndex < 0
+                        text: "Выберите контакт или отсканируйте QR-код узла"
+                        color: coreVisual.messageTheir
+                        font.family: coreTypography.fontFamilyMain
+                        font.pixelSize: 15
                     }
 
-                    /// Блок 2: Рабочая зона открытого чата
                     ColumnLayout {
                         anchors.fill: parent
                         anchors.margins: 16
                         spacing: 12
-                        visible: !chatScreenRoot.isCreatingAgent && chatScreenRoot.currentChatIndex >= 0
+                        visible: chatScreenRoot.currentChatIndex >= 0
 
-                        // Шапка открытого чата
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Text {
-                                text: chatScreenRoot.currentChatIndex >= 0 && agentsModel.count > chatScreenRoot.currentChatIndex
-                                      ? "🤖 " + agentsModel.get(chatScreenRoot.currentChatIndex).agentName + 
-                                        " [" + agentsModel.get(chatScreenRoot.currentChatIndex).modelName + "]"
-                                      : ""
-                                color: coreVisual.messageOur
-                                font.family: coreTypography.fontFamilyMain
-                                font.pixelSize: 16
-                                font.bold: true
-                                Layout.fillWidth: true
-                            }
+                        Text {
+                            text: chatScreenRoot.currentChatIndex >= 0 && chatsModel.count > chatScreenRoot.currentChatIndex
+                                ? chatsModel.get(chatScreenRoot.currentChatIndex).peerName
+                                : ""
+                            color: coreVisual.messageOur
+                            font.family: coreTypography.fontFamilyMain
+                            font.pixelSize: 16
+                            font.bold: true
                         }
 
-                        // Поле вывода истории переписки
                         ScrollView {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
@@ -955,9 +731,6 @@ ApplicationWindow {
                                 color: coreVisual.textMain
                                 font.family: coreTypography.fontFamilyMain
                                 font.pixelSize: 14
-                                text: chatScreenRoot.currentChatIndex >= 0 && agentsModel.count > chatScreenRoot.currentChatIndex
-                                      ? (agentsModel.get(chatScreenRoot.currentChatIndex).chatHistory || "")
-                                      : ""
                                 background: Rectangle {
                                     color: coreVisual.bgPanel
                                     radius: coreVisual.baseRadius
@@ -965,7 +738,6 @@ ApplicationWindow {
                             }
                         }
 
-                        // Нижняя панель: Поле ввода текста + Кнопка отправки
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 10
@@ -974,14 +746,11 @@ ApplicationWindow {
                                 id: messageInputField
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 46
-                                placeholderText: root.isChecking ? "Ожидание ответа нейросети..." : "Введите запрос агенту..."
+                                placeholderText: "Сообщение..."
                                 placeholderTextColor: coreVisual.messageTheir
                                 color: coreVisual.textMain
                                 font.family: coreTypography.fontFamilyMain
                                 font.pixelSize: 14
-                                enabled: !root.isChecking
-
-                                onAccepted: sendMessageBtn.clicked()
 
                                 background: Rectangle {
                                     color: coreVisual.bgPanel
@@ -992,30 +761,10 @@ ApplicationWindow {
                             }
 
                             Button {
-                                id: sendMessageBtn
-                                text: root.isChecking ? "..." : "Отправить"
+                                text: "Отправить"
                                 Layout.preferredWidth: 120
                                 Layout.preferredHeight: 46
-                                enabled: !root.isChecking && messageInputField.text.trim() !== ""
-
-                                onClicked: {
-                                    var idx = chatScreenRoot.currentChatIndex
-                                    var agent = agentsModel.get(idx)
-                                    var userText = messageInputField.text.trim()
-                                    messageInputField.text = ""
-
-                                    // Дописываем вопрос пользователя в ОЗУ чата
-                                    var currentLog = agent.chatHistory || ""
-                                    agentsModel.setProperty(idx, "chatHistory", currentLog + "Вы: " + userText + "\n\n")
-
-                                    root.isChecking = true
-                                    settingsManager.sendMessageToAi(
-                                        agent.baseUrl,
-                                        agent.apiKey,
-                                        agent.modelName,
-                                        userText
-                                    )
-                                }
+                                enabled: messageInputField.text.trim() !== ""
 
                                 contentItem: Text {
                                     text: parent.text
@@ -1039,45 +788,34 @@ ApplicationWindow {
         }
     }
 
+    //маршрутизация экранов по сигналам от C++ бэкенда
     Connections {
-        target: settingsManager 
-        function onAuthStateResolved(username, profilePath, validProfiles, corruptedProfiles, hasPin, isNode){
-            if(hasPin){
-                //if user hasPin
+        target: settingsManager
+
+        function onAuthStateResolved(username, profilePath, validProfiles, corruptedProfiles, hasPin, isNode) {
+            if (hasPin) {
+                //экран ввода PIN
             } else {
-                //if user doesnt have pin
+                //прямой вход в профиль
             }
         }
-        
-        function onFallbackRequested(){
-            windowStack.push(backupPathScreen) 
-        }
-        
-        function onRecoveryRequested(corruptedProfiles){
-            //recovery requested
+
+        function onFallbackRequested() {
+            windowStack.push(backupPathScreen)
         }
 
-        function onBackupPathValid(){
+        function onRecoveryRequested(corruptedProfiles) {
+            //экран восстановления из резервного контейнера
+        }
+
+        function onBackupPathValid() {
             root.isChecking = false
             windowStack.push(registrationFormScreen)
         }
 
-        function onBackupPathInvalid(reason){
+        function onBackupPathInvalid(reason) {
             root.isChecking = false
-            root.errorMsg = reason 
-        }
-        
-        function onAiResponseReceived(answerText) {
-            root.isChecking = false
-            // Находим активный экран и дописываем ответ ИИ в буфер чата
-            if (windowStack.currentItem && windowStack.currentItem.currentChatIndex !== undefined) {
-                var item = windowStack.currentItem
-                var idx = item.currentChatIndex
-                if (idx >= 0) {
-                    var oldText = chatHistoryArea.text
-                    chatHistoryArea.text = oldText + "Агент: " + answerText + "\n────────────────────\n"
-                }
-            }
+            root.errorMsg = reason
         }
     }
 }
